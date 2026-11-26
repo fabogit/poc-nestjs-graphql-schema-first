@@ -1,99 +1,236 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# poc-nestjs-graphql-schema-first
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+> A code-first GraphQL reference service built on NestJS 11 and Apollo Server 4, demonstrating type-safe schema generation, resolver architecture, and in-memory CRUD operations.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://coveralls.io/github/nestjs/nest?branch=master" target="_blank"><img src="https://coveralls.io/repos/github/nestjs/nest/badge.svg?branch=master#9" alt="Coverage" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+**Inception (First Commit):** `2025-02-12` • **Batch / Horizon:** `Batch 2024–2025` • **Architecture Domain:** `GraphQL API Architecture / Schema First`
 
-## Description
+---
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## 📌 Architecture & Overview
 
-## Project setup
+`nestjs-GraphQL` serves as an architectural blueprint and proof of concept for constructing declarative, type-safe GraphQL APIs within the **NestJS 11** ecosystem using **Apollo Server v4** (`@nestjs/apollo`). Rather than maintaining decoupled Schema Definition Language (`.gql` / `.graphql`) schema contracts manually (Schema-First), this application employs a **Code-First** development paradigm: the runtime GraphQL schema is dynamically compiled from decorated TypeScript classes (`@ObjectType`, `@Field`, `@InputType`, `@ArgsType`, `@Resolver`).
 
-```bash
-$ pnpm install
+```
+                    ┌─────────────────────────────────────────┐
+                    │    Client / Apollo Sandbox (Playground)  │
+                    │         http://localhost:3000/graphql   │
+                    └────────────────────┬────────────────────┘
+                                         │ HTTP POST (GraphQL)
+                                         ▼
+                    ┌─────────────────────────────────────────┐
+                    │      NestJS HTTP / Express Adapter      │
+                    │   GraphQLModule (ApolloDriverConfig)    │
+                    └────────────────────┬────────────────────┘
+                                         │
+                                         ▼
+                    ┌─────────────────────────────────────────┐
+                    │              UsersResolver              │
+                    │    @Query / @Mutation Field Handlers    │
+                    └────────────────────┬────────────────────┘
+                                         │ Injected Service
+                                         ▼
+                    ┌─────────────────────────────────────────┐
+                    │              UsersService               │
+                    │      In-Memory State Orchestration      │
+                    └────────────────────┬────────────────────┘
+                                         │
+                                         ▼
+                    ┌─────────────────────────────────────────┐
+                    │      In-Memory Volatile Collection      │
+                    │          `User[]` (UUID-indexed)        │
+                    └─────────────────────────────────────────┘
 ```
 
-## Compile and run the project
+* **Context:** Architectural proof-of-concept demonstrating NestJS 11 and Apollo Driver integration, zero-boilerplate code-first schema synthesis, and domain separation across resolvers, DTOs, entities, and services.
+* **Key Patterns:**
+  * **Code-First GraphQL Schema Synthesis:** Automatic schema derivation via `@nestjs/graphql` decorators with `autoSchemaFile: true`, eliminating runtime discrepancies between TypeScript interface types and GraphQL AST schemas.
+  * **Layered Architectural Separation:** Strict isolation between presentation/transport adapters (`UsersResolver`), domain data structures (`entities/user.entity.ts`), input contracts (`dto/input`, `dto/args`), and state orchestration (`UsersService`).
+  * **Interactive Explorer Integration:** Integrated Apollo Sandbox / GraphQL Playground hosted at `/graphql` for real-time document inspection and mutation execution.
+  * **Deterministic Identifier Generation:** Domain entities are assigned RFC 4122 v4 UUIDs via `uuid` upon persistence.
 
-```bash
-# development
-$ pnpm run start
+---
 
-# watch mode
-$ pnpm run start:dev
+## 🛠 Tech Stack
 
-# production mode
-$ pnpm run start:prod
+* **Runtime & Framework:** Node.js (`>= 22`), NestJS `11.0.10`, Express (`@nestjs/platform-express` `11.0.10`)
+* **GraphQL Engine:** GraphQL `16.10.0`, `@apollo/server` `4.11.3`, `@nestjs/apollo` `13.0.3`, `@nestjs/graphql` `13.0.3`, `graphql-tools` `9.0.13`
+* **Transpilation & Tooling:** TypeScript `5.7.3`, SWC (`@swc/cli` `0.6.0`, `@swc/core` `1.10.17`), Nest CLI `11.0.3`, pnpm
+* **Data Validation & Transformation:** `class-validator` `0.14.1`, `class-transformer` `0.5.1`, `uuid` `11.0.5`, `reflect-metadata` `0.2.2`
+* **Testing & Quality Assurance:** Jest `29.7.0`, `ts-jest` `29.2.5`, Supertest `7.0.0`, ESLint `9.20.1` (Flat Config), Prettier `3.5.1`
+
+---
+
+## ✨ Features & Endpoints
+
+* **Code-First User Entity Model:** Type-safe domain definition encompassing user identifiers, emails, integer ages, and nullable subscription flags.
+* **User Lifecycle Mutations:** Resolvers for entity creation (`createUser`), partial mutation updates (`updateUser`), and targeted deletion (`deleteUser`).
+* **Granular & Multi-Entity Queries:** Single-record lookups by unique identifier (`user`) alongside bulk multi-ID lookups (`users`).
+* **Integrated Query Document:** Ships with an out-of-the-box `query.gql` file providing tested queries and mutations for Apollo Sandbox execution.
+
+### GraphQL Operations Specification
+
+| Operation Type | Operation Name | Arguments / Input | Return Type | Description |
+|---|---|---|---|---|
+| `Mutation` | `createUser` | `createUserData: CreateUserInput!` | `User!` | Instantiates a new user with generated UUID v4 and `isSubscribed: false` default. |
+| `Query` | `user` | `userId: String!` (`GetUserArgs`) | `User` *(Nullable)* | Resolves a single user by UUID. Throws `NotFoundException` if absent. |
+| `Query` | `users` | `userIds: [String!]!` (`GetUsersArgs`) | `[User]!` | Resolves a list of users corresponding to an array of UUIDs. |
+| `Mutation` | `updateUser` | `updateUserData: UpdateUserInput!` | `User!` | Selectively mutates `age` or `isSubscribed` fields for an existing user. |
+| `Mutation` | `deleteUser` | `deleteUserData: DeleteUserInput!` | `User!` | Removes a user from the in-memory array and returns the removed record. |
+
+### Schema Data Contracts
+
+#### GraphQL Types
+```graphql
+type User {
+  userId: String!
+  email: String!
+  age: Int!
+  isSubscribed: Boolean
+}
+
+input CreateUserInput {
+  email: String!
+  age: Float!
+}
+
+input UpdateUserInput {
+  userId: String!
+  age: Float
+  isSubscribed: Boolean
+}
+
+input DeleteUserInput {
+  userId: String!
+}
 ```
 
-## Run tests
+#### Sample Query Operations (`query.gql`)
 
-```bash
-# unit tests
-$ pnpm run test
+```graphql
+# Create a new user
+mutation CreateUser {
+  createUser(createUserData: { email: "mail@email.com", age: 33 }) {
+    userId
+    email
+    age
+    isSubscribed
+  }
+}
 
-# e2e tests
-$ pnpm run test:e2e
+# Fetch single user
+query GetUser($userId: String!) {
+  user(userId: $userId) {
+    userId
+    email
+    age
+    isSubscribed
+  }
+}
 
-# test coverage
-$ pnpm run test:cov
+# Fetch multiple users
+query GetUsers($userIds: [String!]!) {
+  users(userIds: $userIds) {
+    userId
+    email
+    isSubscribed
+  }
+}
+
+# Update user subscription
+mutation UpdateUser($userId: String!) {
+  updateUser(
+    updateUserData: { userId: $userId, isSubscribed: true }
+  ) {
+    userId
+    isSubscribed
+  }
+}
+
+# Delete user
+mutation DeleteUser($userId: String!) {
+  deleteUser(deleteUserData: { userId: $userId }) {
+    userId
+  }
+}
 ```
 
-## Deployment
+---
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+## 🚀 Getting Started
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+### Prerequisites
+
+* **Node.js**: Version `>= 22.x` (or LTS `^20.x`)
+* **Package Manager**: `pnpm` (recommended, lockfile provided) or `npm` / `yarn`
+
+### Installation
 
 ```bash
-$ pnpm install -g mau
-$ mau deploy
+# Clone the repository
+git clone https://github.com/fabogit/poc-nestjs-graphql-schema-first.git
+cd poc-nestjs-graphql-schema-first
+
+# Install dependencies using pnpm
+pnpm install
+# Alternatively, via npm
+# npm install
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+### Environment Configuration
 
-## Resources
+The application is configured to run with standard defaults and does not strictly require an external `.env` file for baseline execution. You can configure an optional runtime port via environment variables:
 
-Check out a few resources that may come in handy when working with NestJS:
+```bash
+PORT=3000
+```
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+### Running the Application
 
-## Support
+```bash
+# Start in watch mode (Development)
+pnpm run start:dev
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+# Start in standard mode
+pnpm run start
 
-## Stay in touch
+# Build production bundle using SWC/Nest CLI
+pnpm run build
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+# Start production build
+pnpm run start:prod
+```
 
-## License
+Once running, navigate to the Apollo Sandbox explorer in your browser:
+* **Interactive Explorer:** `http://localhost:3000/graphql`
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+### Running Tests
+
+```bash
+# Execute unit tests
+pnpm test
+
+# Run tests in watch mode
+pnpm run test:watch
+
+# Generate test coverage reports
+pnpm run test:cov
+
+# Run end-to-end (e2e) tests
+pnpm run test:e2e
+```
+
+---
+
+## 🔍 Engineering Notes & Architectural Observations
+
+* **In-Memory Volatility `[TECHNICAL DEBT]`:** State is stored within an in-memory array (`private users: User[] = []`) inside `UsersService`. Process terminations, restarts, or multi-instance deployments will cause immediate state loss or desynchronization. Production deployments require persistent storage (e.g. PostgreSQL, Redis, or MongoDB) via Prisma or TypeORM.
+* **Array Splice Anomaly on Deletion:** `UsersService.remove` calculates index via `findIndex`. In the event of a missing `userId`, `findIndex` returns `-1`. Executing `this.users.splice(-1, 1)` will unintentionally delete the last element in the array. Guard clauses should be introduced to validate index existence before splicing.
+* **Bulk Resolution Exception Propagation:** `UsersService.findAll` evaluates `getUsersArgs.userIds.map(userId => this.findOne({ userId }))`. Because `findOne` throws an immediate `NotFoundException` when any single record is absent, querying an array containing one invalid ID causes the entire query to fail rather than returning partial results.
+* **Global ValidationPipe Decoupling:** While input classes define `class-validator` rules (`@IsNotEmpty`, `@IsEmail`), `app.useGlobalPipes(new ValidationPipe())` is not registered in `main.ts`. Incoming payloads will bypass declarative validation unless global or scoped validation pipes are bound.
+
+---
+
+## 📄 License & Author
+
+* **License:** UNLICENSED (Proprietary educational reference)
+* **Author:** [@fabogit](https://github.com/fabogit)
