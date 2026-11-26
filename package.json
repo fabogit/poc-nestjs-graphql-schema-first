@@ -61,7 +61,7 @@
     }
   },
   "license": "UNLICENSED",
-  "name": "nestjs-graphql",
+  "name": "poc-nestjs-graphql-schema-first",
   "private": true,
   "scripts": {
     "build": "nest build",
