@@ -1,4 +1,4 @@
-# poc-nestjs-graphql-schema-first
+# nestjs-graphql-schema-first
 
 > A code-first GraphQL reference service built on NestJS 11 and Apollo Server 4, demonstrating type-safe schema generation, resolver architecture, and in-memory CRUD operations.
 
@@ -8,7 +8,7 @@
 
 ## 📌 Architecture & Overview
 
-`nestjs-GraphQL` serves as an architectural blueprint and proof of concept for constructing declarative, type-safe GraphQL APIs within the **NestJS 11** ecosystem using **Apollo Server v4** (`@nestjs/apollo`). Rather than maintaining decoupled Schema Definition Language (`.gql` / `.graphql`) schema contracts manually (Schema-First), this application employs a **Code-First** development paradigm: the runtime GraphQL schema is dynamically compiled from decorated TypeScript classes (`@ObjectType`, `@Field`, `@InputType`, `@ArgsType`, `@Resolver`).
+`nestjs-graphql-schema-first` serves as an architectural blueprint and proof of concept for constructing declarative, type-safe GraphQL APIs within the **NestJS 11** ecosystem using **Apollo Server v4** (`@nestjs/apollo`). Rather than maintaining decoupled Schema Definition Language (`.gql` / `.graphql`) schema contracts manually (Schema-First), this application employs a **Code-First** development paradigm: the runtime GraphQL schema is dynamically compiled from decorated TypeScript classes (`@ObjectType`, `@Field`, `@InputType`, `@ArgsType`, `@Resolver`).
 
 ```
                     ┌─────────────────────────────────────────┐
